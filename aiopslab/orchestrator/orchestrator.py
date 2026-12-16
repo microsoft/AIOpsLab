@@ -217,10 +217,12 @@ class Orchestrator:
         total_execution_time = self.execution_end_time - self.execution_start_time
         time_keys = ["TTD", "TTL", "TTA", "TTM"]
         key = next((k for k in time_keys if k in results), None)
-        framework_overhead = (
-            total_execution_time - results[key]
-        )  # Time spent doing everything besides running the agent
-        print(f"Framework overhead: {framework_overhead}")
+        if key is not None:
+            framework_overhead = total_execution_time - results[key]
+            print(f"Framework overhead: {framework_overhead}")
+        else:
+            framework_overhead = None
+            print("Framework overhead: N/A (no timing key in results)")
 
         return {
             "history": self.session.history,
