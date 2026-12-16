@@ -47,16 +47,19 @@ class SimulationRequest(BaseModel):
     top_p: Optional[float] = 1.0
     max_tokens: Optional[int] = 1024  # Aligned with vLLMAgent default
     
-    class Config:
-        schema_extra = {
-            "example": {
-                "problem_id": "misconfig_app_hotel_res-mitigation-1",
-                "agent_name": "vllm",
-                "max_steps": 10,
-                "temperature": 0.7,
-                "top_p": 0.9
-            }
+    model_config = {
+        "json_schema_extra": {
+            "examples": [
+                {
+                    "problem_id": "misconfig_app_hotel_res-mitigation-1",
+                    "agent_name": "vllm",
+                    "max_steps": 10,
+                    "temperature": 0.7,
+                    "top_p": 0.9,
+                }
+            ]
         }
+    }
 
 class SimulationResponse(BaseModel):
     agent: str
