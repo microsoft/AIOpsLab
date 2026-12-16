@@ -12,7 +12,6 @@ from pathlib import Path
 from typing import Optional, List, Dict
 from dataclasses import dataclass
 
-from groq import Groq
 from openai import OpenAI, AzureOpenAI
 from azure.identity import get_bearer_token_provider, AzureCliCredential, ManagedIdentityCredential
 
@@ -20,7 +19,6 @@ from dotenv import load_dotenv
 
 # Load environment variables from the .env file
 load_dotenv()
-"""An common abstraction for a cached LLM inference setup. Currently supports OpenAI's gpt-4-turbo and other models."""
 
 
 CACHE_DIR = Path("./cache_dir")
