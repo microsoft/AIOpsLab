@@ -3,6 +3,7 @@
 
 """Interface to run shell commands in the service cluster."""
 
+import socket
 import subprocess
 import paramiko
 import os
@@ -61,6 +62,10 @@ class Shell:
                 output_message = out.stdout.decode("utf-8") + out.stderr.decode("utf-8")
                 return output_message
 
+        except subprocess.TimeoutExpired:
+            raise RuntimeError(
+                f"Command timed out after {timeout}s: {command}"
+            )
         except Exception as e:
             raise RuntimeError(f"Failed to execute command: {command}\nError: {str(e)}")
 
@@ -90,6 +95,10 @@ class Shell:
                 output_message = stdout.read().decode("utf-8")
                 return output_message
 
+        except socket.timeout:
+            raise RuntimeError(
+                f"SSH command timed out after {timeout}s: {command}"
+            )
         except Exception as e:
             raise RuntimeError(f"Failed to execute command via SSH: {command}\nError: {str(e)}")
 
@@ -119,5 +128,9 @@ class Shell:
                 output_message = out.stdout.decode("utf-8")
                 return output_message
 
+        except subprocess.TimeoutExpired:
+            raise RuntimeError(
+                f"Command timed out after {timeout}s in container {container_name}: {command}"
+            )
         except Exception as e:
             raise RuntimeError(f"Failed to execute command in Docker container: {container_name}\nError: {str(e)}")
