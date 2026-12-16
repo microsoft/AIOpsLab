@@ -14,7 +14,7 @@ class ResponseParser:
         pass
 
     def validate(self, response: str):
-        actions = re.findall(r"```\s*\n(.*?)\n```", response, re.DOTALL)
+        actions = re.findall(r"`{2,}\s*\w*\s*\n(.*?)\n`{2,}", response, re.DOTALL)
         if len(actions) != 1:
             raise ResponseParsingError("""
 Format validation failure. Only have one pair of three ticks in your block and check the ticks. 
@@ -64,7 +64,7 @@ exec_shell("kubectl get services --all-namespaces")
             str: The extracted code block.
         """
         outputlines = response.split("\n")
-        indexlines = [i for i, line in enumerate(outputlines) if "```" in line]
+        indexlines = [i for i, line in enumerate(outputlines) if re.search(r"`{2,}", line)]
         if len(indexlines) < 2:
             return ""
         return "\n".join(outputlines[indexlines[0] + 1 : indexlines[1]])
@@ -78,7 +78,7 @@ exec_shell("kubectl get services --all-namespaces")
         Returns:
             list: The extracted context.
         """
-        pattern = r"(?:```[\s\S]*?```)|(.*?)(?:(?=```)|$)"
+        pattern = r"(?:`{2,}[\s\S]*?`{2,})|(.*?)(?:(?=`{2,})|$)"
         matches = re.findall(pattern, response, re.DOTALL)
         context = [match.strip() for match in matches if match.strip()]
 
@@ -197,16 +197,14 @@ exec_shell("kubectl get services --all-namespaces")
             return node.value
         elif isinstance(node, ast.List):
             return [self.eval_ast_node(elt) for elt in node.elts]
+        elif isinstance(node, ast.Tuple):
+            return tuple(self.eval_ast_node(elt) for elt in node.elts)
         elif isinstance(node, ast.Dict):
             return {
                 self.eval_ast_node(key): self.eval_ast_node(value)
                 for key, value in zip(node.keys, node.values)
             }
-        elif isinstance(node, ast.Name):
-            if node.id == "True":
-                return True
-            elif node.id == "False":
-                return False
-            elif node.id == "None":
-                return None
+        elif isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.UAdd, ast.USub)):
+            operand = self.eval_ast_node(node.operand)
+            return +operand if isinstance(node.op, ast.UAdd) else -operand
         raise ValueError(f"Unsupported AST node type: {type(node)}")

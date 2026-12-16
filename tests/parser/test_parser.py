@@ -99,6 +99,30 @@ class TestParser(unittest.TestCase):
             "This will help me understand the current state of the application.",
         )
 
+    def test_negative_number_arg(self):
+        input = """
+        Action:
+        ```
+        get_metrics(-60)
+        ```
+        """
+        parser = ResponseParser()
+        parsed = parser.parse(input)
+        self.assertEqual(parsed["api_name"], "get_metrics")
+        self.assertEqual(parsed["args"], [-60])
+
+    def test_tuple_arg(self):
+        input = """
+        Action:
+        ```
+        set_range((1, 2, 3))
+        ```
+        """
+        parser = ResponseParser()
+        parsed = parser.parse(input)
+        self.assertEqual(parsed["api_name"], "set_range")
+        self.assertEqual(parsed["args"], [(1, 2, 3)])
+
     def test_non_api(self):
         input = """
         Action:
