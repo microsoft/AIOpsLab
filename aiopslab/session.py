@@ -97,8 +97,10 @@ class Session:
 
     def get_duration(self) -> float:
         """Get the duration of the session."""
-        duration = self.end_time - self.start_time
-        return duration
+        if self.start_time is None:
+            raise RuntimeError("Session has not been started")
+        end = self.end_time if self.end_time is not None else time.time()
+        return end - self.start_time
 
     def to_dict(self):
         """Return the session history as a dictionary."""
@@ -134,7 +136,9 @@ class Session:
             data = json.load(f)
 
         self.session_id = data.get("session_id")
+        self.pid = data.get("problem_id")
+        self.agent_name = data.get("agent")
         self.start_time = data.get("start_time")
         self.end_time = data.get("end_time")
-        self.results = data.get("results")
-        self.history = [SessionItem.model_validate(item) for item in data.get("trace")]
+        self.results = data.get("results", {})
+        self.history = [SessionItem.model_validate(item) for item in data.get("trace", [])]
