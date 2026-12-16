@@ -12,7 +12,6 @@ from pathlib import Path
 from typing import Optional, List, Dict
 from dataclasses import dataclass
 
-from groq import Groq
 from openai import OpenAI, AzureOpenAI
 from azure.identity import get_bearer_token_provider, AzureCliCredential, ManagedIdentityCredential
 
@@ -20,7 +19,6 @@ from dotenv import load_dotenv
 
 # Load environment variables from the .env file
 load_dotenv()
-"""An common abstraction for a cached LLM inference setup. Currently supports OpenAI's gpt-4-turbo and other models."""
 
 
 CACHE_DIR = Path("./cache_dir")
@@ -219,12 +217,13 @@ class QwenClient:
                 print(chunk.usage)
             else:
                 delta = chunk.choices[0].delta
-                if hasattr(delta, 'reasoning_content') and delta.reasoning_content != None:
+                if hasattr(delta, 'reasoning_content') and delta.reasoning_content is not None:
                     reasoning_content += delta.reasoning_content
                 else:
-                    if delta.content != "" and is_answering is False:
+                    if delta.content is not None and delta.content != "" and is_answering is False:
                         is_answering = True
-                    answer_content += delta.content
+                    if delta.content is not None:
+                        answer_content += delta.content
 
         return [answer_content]
 
